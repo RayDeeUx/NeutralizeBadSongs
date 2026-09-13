@@ -1,5 +1,5 @@
 {
-	"geode": "5.3.0",
+	"geode": "5.10.0",
 	"gd": {
 		"win": "2.2081",
 		"mac": "2.2081",
@@ -8,10 +8,10 @@
 	},
 	"id": "raydeeux.neutralizebadsongs",
 	"name": "NeutralizeBadSongs",
-	"version": "v1.1.4",
+	"version": "v1.1.5",
 	"developer": "RayDeeUx",
 	"description": "Replace songs (and songs by artists) you dislike. (Alt name: LazyJukebox)",
-	"repository": "https://github.com/RayDeeUx/NeutralizeBadSongs",
+	"repository": "https://codeberg.org/RayDeeUx/NeutralizeBadSongs",
 	"settings": {
 		"enabled": {
 			"name": "Enabled",

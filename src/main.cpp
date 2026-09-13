@@ -20,7 +20,7 @@ $on_mod(Loaded) {
 	listenForSettingChanges<bool>("randomReplacementEveryAttempt", [](bool unused) {
 		if (!PlayLayer::get()) Manager::getSharedInstance()->songIDToReplacement.clear();
 	});
-	listenForSettingChanges<std::filesystem::path>("additionalFolder", [](std::filesystem::path additionalFolder) {
+	listenForSettingChanges<std::filesystem::path>("additionalFolder", [](const std::filesystem::path& additionalFolder) {
 		Manager* manager = Manager::getSharedInstance();
 		std::vector<std::string>& configDirSongs = manager->replacementSongsPool;
 		configDirSongs.clear();
@@ -46,14 +46,16 @@ class $modify(MyMusicDownloadManager, MusicDownloadManager) {
 		const SongInfoObject* songInfo = MusicDownloadManager::getSongInfoObject(id);
 		if (!songInfo) return originalPath;
 		if (Utils::isInNeitherBanList(id, songInfo->m_artistName)) {
+			std::error_code ec;
 			if (!Utils::getBool("treatUndownloadedSongsAsBlacklistedSongs")) return originalPath;
-			if (std::filesystem::exists(originalPath)) return originalPath;
+			if (std::filesystem::exists(originalPath, ec)) return originalPath;
 		}
 
 		if (Utils::getBool("dontPlaySongAtAll")) return geode::utils::string::pathToString(Mod::get()->getResourcesDir() / "empty.mp3");
 
 		if (Utils::getBool("onlyOneReplacement")) {
-			if (manager->oneReplacementSong.empty() || !std::filesystem::exists(manager->oneReplacementSong)) return originalPath;
+			std::error_code ec;
+			if (manager->oneReplacementSong.empty() || !std::filesystem::exists(manager->oneReplacementSong, ec)) return originalPath;
 			return manager->oneReplacementSong;
 		}
 
@@ -61,7 +63,8 @@ class $modify(MyMusicDownloadManager, MusicDownloadManager) {
 
 		if (manager->replacementSongsPool.empty()) return originalPath;
 		const std::string& file = Utils::randomSongFromConfigDir();
-		if (file.empty() || !std::filesystem::exists(file)) return originalPath;
+		std::error_code ec;
+		if (file.empty() || !std::filesystem::exists(file, ec)) return originalPath;
 		if (!Utils::getBool("randomReplacementEveryAttempt")) manager->songIDToReplacement.insert({id, file});
 		return file;
 	}
