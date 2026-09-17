@@ -135,7 +135,8 @@ namespace Utils {
 # you will need to restart the game to apply your changes when editing this file
 # all matches will be case insensitive, keep that in mind! :)
 # have fun!
-# --raydeeux)";
+# --raydeeux
+212345678921234567892123456789 # [NBS] Song Name: THIS IS NOT A SONG NAME. DO NOT REMOVE THIS LINE. [NBS] #)";
 			(void) utils::file::writeString(pathBadArtists, content);
 		}
 		std::ifstream badArtistsFile(pathBadArtists);
@@ -156,7 +157,8 @@ namespace Utils {
 # you will need to restart the game to apply your changes when editing this file
 # any crashes or bugs caused by improperly editing this file will be ignored
 # have fun!
-# --raydeeux)";
+# --raydeeux
+2123456789 # [NBS] Song Name: THIS IS NOT A SONG NAME. DO NOT REMOVE THIS LINE. [NBS] #)";
 			(void) utils::file::writeString(pathBadSongIDs, content);
 		}
 		std::ifstream badSongIDsFile(pathBadSongIDs);
