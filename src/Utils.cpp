@@ -124,7 +124,8 @@ namespace Utils {
 		auto pathBadSongIDs = (configDir / BAD_SONGIDS_FILE);
 		manager->badSongIDs.clear();
 		manager->badArtists.clear();
-		if (!std::filesystem::exists(pathBadArtists)) {
+		std::error_code ea, eb;
+		if (!std::filesystem::exists(pathBadArtists, ea)) {
 			std::string content = R"(# hello there
 # this is the text file where you add the names of artists whose songs you dislike
 # separate artist names by new lines like you see in this file
@@ -136,18 +137,16 @@ namespace Utils {
 # have fun!
 # --raydeeux)";
 			(void) utils::file::writeString(pathBadArtists, content);
-		} else {
-			std::ifstream badArtistsFile(pathBadArtists);
-			std::string dislikedArtistString;
-			while (std::getline(badArtistsFile, dislikedArtistString)) {
-				if (dislikedArtistString.starts_with('#') || dislikedArtistString.empty()) continue;
-				std::string dislikedArtistStringModified = dislikedArtistString;
-				if (dislikedArtistStringModified.ends_with(" [NBS] #"))
-					dislikedArtistStringModified = dislikedArtistStringModified.substr(0, dislikedArtistStringModified.find(" # [NBS] Song Name: "));
-				manager->badArtists.push_back(utils::string::toLower(dislikedArtistStringModified));
-			}
 		}
-		if (!std::filesystem::exists(pathBadSongIDs)) {
+		std::ifstream badArtistsFile(pathBadArtists);
+		std::string dislikedArtistString;
+		while (std::getline(badArtistsFile, dislikedArtistString)) {
+			if (dislikedArtistString.starts_with('#') || dislikedArtistString.empty()) continue;
+			std::string dislikedArtistStringModified = dislikedArtistString;
+			if (dislikedArtistStringModified.ends_with(" [NBS] #")) dislikedArtistStringModified = dislikedArtistStringModified.substr(0, dislikedArtistStringModified.find(" # [NBS] Song Name: "));
+			manager->badArtists.push_back(utils::string::toLower(dislikedArtistStringModified));
+		}
+		if (!std::filesystem::exists(pathBadSongIDs, eb)) {
 			std::string content = R"(# hello there
 # this is the text file where you add song IDs that you dislike
 # separate song IDs by new lines like you see in this file
@@ -159,17 +158,14 @@ namespace Utils {
 # have fun!
 # --raydeeux)";
 			(void) utils::file::writeString(pathBadSongIDs, content);
-		} else {
-			std::ifstream badSongIDsFile(pathBadSongIDs);
-			std::string badSongIDstring;
-			while (std::getline(badSongIDsFile, badSongIDstring)) {
-				if (badSongIDstring.starts_with('#') || badSongIDstring.empty()) continue;
-				std::string badSongIDstringModified = badSongIDstring;
-				if (badSongIDstringModified.ends_with(" [NBS] #"))
-					badSongIDstringModified = badSongIDstringModified.substr(0, badSongIDstringModified.find(" # [NBS] Song Name: "));
-				if (int badSongIDInt = utils::numFromString<int>(badSongIDstringModified).unwrapOr(-2); badSongIDInt > 0 && badSongIDInt != 71)
-					manager->badSongIDs.push_back(badSongIDInt);
-			}
+		}
+		std::ifstream badSongIDsFile(pathBadSongIDs);
+		std::string badSongIDstring;
+		while (std::getline(badSongIDsFile, badSongIDstring)) {
+			if (badSongIDstring.starts_with('#') || badSongIDstring.empty()) continue;
+			std::string badSongIDstringModified = badSongIDstring;
+			if (badSongIDstringModified.ends_with(" [NBS] #")) badSongIDstringModified = badSongIDstringModified.substr(0, badSongIDstringModified.find(" # [NBS] Song Name: "));
+			if (int badSongIDInt = utils::numFromString<int>(badSongIDstringModified).unwrapOr(-2); badSongIDInt > 0 && badSongIDInt != 71) manager->badSongIDs.push_back(badSongIDInt);
 		}
 	}
 
