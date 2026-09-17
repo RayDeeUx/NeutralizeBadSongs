@@ -46,9 +46,8 @@ class $modify(MyMusicDownloadManager, MusicDownloadManager) {
 		const SongInfoObject* songInfo = MusicDownloadManager::getSongInfoObject(id);
 		if (!songInfo) return originalPath;
 		if (Utils::isInNeitherBanList(id, songInfo->m_artistName)) {
-			std::error_code ec;
 			if (!Utils::getBool("treatUndownloadedSongsAsBlacklistedSongs")) return originalPath;
-			if (std::filesystem::exists(originalPath, ec)) return originalPath;
+			if (MusicDownloadManager::sharedState()->isSongDownloaded(id)) return originalPath;
 		}
 
 		if (Utils::getBool("dontPlaySongAtAll")) return geode::utils::string::pathToString(Mod::get()->getResourcesDir() / "empty.mp3");
