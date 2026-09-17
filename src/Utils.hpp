@@ -46,7 +46,6 @@ namespace Utils {
 	bool isSupportedExtension(std::string_view extension);
 	bool isIDFromJukebox(const int& songID, MusicDownloadManager* mdm = MusicDownloadManager::sharedState());
 	bool isStringFromJukebox(const std::string& path);
-	bool bothBanListsEmpty(const Manager* manager = Manager::getSharedInstance());
 
 	bool isBadArtist(const std::string& artistName, Manager* manager = Manager::getSharedInstance());
 	bool isBadSong(const int& songID, Manager* manager = Manager::getSharedInstance());

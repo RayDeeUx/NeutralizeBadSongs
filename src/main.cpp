@@ -63,6 +63,7 @@ class $modify(MyMusicDownloadManager, MusicDownloadManager) {
 
 		if (manager->replacementSongsPool.empty()) return originalPath;
 		const std::string& file = Utils::randomSongFromConfigDir();
+
 		std::error_code ec;
 		if (file.empty() || !std::filesystem::exists(file, ec)) return originalPath;
 		if (!Utils::getBool("randomReplacementEveryAttempt")) manager->songIDToReplacement.insert({id, file});

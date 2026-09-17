@@ -40,10 +40,6 @@ namespace Utils {
 		return utils::string::contains(path, JUKEBOX);
 	}
 
-	bool bothBanListsEmpty(const Manager* manager) {
-		return manager->badArtists.empty() && manager->badSongIDs.empty();
-	}
-
 	bool isBadArtist(const std::string& artistName, Manager* manager) {
 		return Utils::contains<std::string>(manager->badArtists, utils::string::toLower(artistName));
 	}
@@ -53,9 +49,7 @@ namespace Utils {
 	}
 
 	bool isInNeitherBanList(const int& songID, const std::string& artistName) {
-		return  !bothBanListsEmpty() &&
-				!isBadArtist(artistName) &&
-				!isBadSong(songID);
+		return !isBadArtist(artistName) && !isBadSong(songID);
 	}
 
 	void showAlert(const std::string &title, const std::string &desc) {
