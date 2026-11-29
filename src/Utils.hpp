@@ -38,7 +38,7 @@ namespace Utils {
 
 	template<typename T> void writeToFile(const std::string_view fileName, T artistOrSong, const std::string_view songName) {
 		std::ofstream output;
-		output.open((Mod::get()->getConfigDir() / fileName), std::ios_base::app);
+		output.open((Mod::get()->getConfigDir() / fileName).toStdPath().unwrapOr(std::filesystem::path{}), std::ios_base::app);
 		output << std::endl << fmt::format("{} # [NBS] Song Name: {} [NBS] #", artistOrSong, songName);
 		output.close();
 	}
@@ -56,7 +56,7 @@ namespace Utils {
 	bool addBadSongID(const int& songID, const std::string_view songName, Manager* manager = Manager::getSharedInstance());
 	bool addBadArtist(const int& songID, const std::string& artistName, const std::string_view songName, const bool& multipleArtists = false, Manager* manager = Manager::getSharedInstance());
 
-	void addDirToReplacementSongPool(std::vector<std::string> &configDirSongs, const std::filesystem::path& folderPath = Mod::get()->getConfigDir());
+	void addDirToReplacementSongPool(std::vector<std::string> &configDirSongs, const std::filesystem::path& folderPath = Mod::get()->getConfigDir().toStdPath().unwrapOr(std::filesystem::path{}));
 	bool refreshLists();
 	void refreshReplacementPool(Manager* manager = Manager::getSharedInstance());
 	void readTextFiles(Manager* manager = Manager::getSharedInstance());

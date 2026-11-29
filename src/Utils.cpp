@@ -13,7 +13,7 @@ namespace Utils {
 
 	std::string getString(const std::string& setting, bool isPath) {
 		if (!isPath) return getSetting<std::string>(setting);
-		return geode::utils::string::pathToString(getSetting<std::filesystem::path>(setting));
+		return getSetting<asp::fs::Path>(setting).string();
 	}
 
 	ccColor3B getColor(const std::string& setting) { return getSetting<ccColor3B>(setting); }
@@ -29,7 +29,7 @@ namespace Utils {
 	std::string getModVersion(Mod* mod) { return mod->getVersion().toNonVString(); }
 
 	bool isSupportedExtension(const std::string_view extension) {
-		return !extension.empty() && (extension == ".mp3" || extension == ".ogg" || extension == ".oga" || extension == ".wav" || extension == ".flac");
+		return !extension.empty() && (extension == "mp3" || extension == "ogg" || extension == "oga" || extension == "wav" || extension == "flac");
 	}
 
 	bool isIDFromJukebox(const int& songID, MusicDownloadManager* mdm) {
@@ -95,11 +95,12 @@ namespace Utils {
 	}
 
 	void addDirToReplacementSongPool(std::vector<std::string>& configDirSongs, const std::filesystem::path& folderPath) {
-		if (!std::filesystem::exists(folderPath)) return;
-		for (const auto& file : std::filesystem::directory_iterator(folderPath)) {
-			std::string tempPath = geode::utils::string::pathToString(file);
-			std::string tempExtension = geode::utils::string::pathToString(file.path().extension());
-			if (Utils::isSupportedExtension(tempExtension)) configDirSongs.push_back(tempPath);
+		std::error_code ea,eb,ec,ed;
+		if (!std::filesystem::exists(folderPath, ea)) return;
+		for (const auto& file : std::filesystem::directory_iterator(folderPath, eb)) {
+			asp::fs::Path aspFile = asp::fs::Path::fromStdPath(file.path());
+			std::string tempPath = aspFile.string();
+			if (Utils::isSupportedExtension(aspFile.extension().value_or(""))) configDirSongs.push_back(tempPath);
 		}
 	}
 
@@ -120,8 +121,8 @@ namespace Utils {
 
 	void readTextFiles(Manager* manager) {
 		auto configDir = Mod::get()->getConfigDir();
-		auto pathBadArtists = (configDir / BAD_ARTISTS_FILE);
-		auto pathBadSongIDs = (configDir / BAD_SONGIDS_FILE);
+		auto pathBadArtists = (configDir / BAD_ARTISTS_FILE).toStdPath().unwrapOr(std::filesystem::path{});
+		auto pathBadSongIDs = (configDir / BAD_SONGIDS_FILE).toStdPath().unwrapOr(std::filesystem::path{});
 		manager->badSongIDs.clear();
 		manager->badArtists.clear();
 		std::error_code ea, eb;
@@ -137,7 +138,7 @@ namespace Utils {
 # have fun!
 # --raydeeux
 212345678921234567892123456789 # [NBS] Song Name: THIS IS NOT A SONG NAME. DO NOT REMOVE THIS LINE. [NBS] #)";
-			(void) utils::file::writeString(pathBadArtists, content);
+			(void) utils::file::writeString(asp::fs::Path::fromStdPath(pathBadArtists), content);
 		}
 		std::ifstream badArtistsFile(pathBadArtists);
 		std::string dislikedArtistString;
@@ -159,7 +160,7 @@ namespace Utils {
 # have fun!
 # --raydeeux
 2123456789 # [NBS] Song Name: THIS IS NOT A SONG NAME. DO NOT REMOVE THIS LINE. [NBS] #)";
-			(void) utils::file::writeString(pathBadSongIDs, content);
+			(void) utils::file::writeString(asp::fs::Path::fromStdPath(pathBadSongIDs), content);
 		}
 		std::ifstream badSongIDsFile(pathBadSongIDs);
 		std::string badSongIDstring;

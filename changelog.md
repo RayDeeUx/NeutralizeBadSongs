@@ -1,4 +1,6 @@
 # NeutralizeBadSongs Changelog
+## v1.1.6
+- 2.2091 as a game update was a net negative.
 ## v1.1.5
 - Minor refactors.
 ## v1.1.3 and v1.1.4

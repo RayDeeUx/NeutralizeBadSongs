@@ -5,6 +5,8 @@
 
 using namespace geode::prelude;
 
+#include <asp/fs/std.hpp>
+
 class Manager {
 
 protected:

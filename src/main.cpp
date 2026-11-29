@@ -20,15 +20,15 @@ $on_mod(Loaded) {
 	listenForSettingChanges<bool>("randomReplacementEveryAttempt", [](bool unused) {
 		if (!PlayLayer::get()) Manager::getSharedInstance()->songIDToReplacement.clear();
 	});
-	listenForSettingChanges<std::filesystem::path>("additionalFolder", [](const std::filesystem::path& additionalFolder) {
+	listenForSettingChanges<asp::fs::Path>("additionalFolder", [](asp::fs::Path additionalFolder) {
 		Manager* manager = Manager::getSharedInstance();
 		std::vector<std::string>& configDirSongs = manager->replacementSongsPool;
 		configDirSongs.clear();
 		Utils::addDirToReplacementSongPool(configDirSongs);
-		Utils::addDirToReplacementSongPool(configDirSongs, additionalFolder);
+		Utils::addDirToReplacementSongPool(configDirSongs, additionalFolder.toStdPath().unwrapOr(std::filesystem::path{}));
 		if (!PlayLayer::get()) {
-			if (geode::utils::string::pathToString(additionalFolder).empty()) return manager->songIDToReplacement.clear();
-			return FLAlertLayer::create("Success!", "Your songs were loaded from your folder.", "Close")->show();
+			if (additionalFolder.string().empty()) return manager->songIDToReplacement.clear();
+			FLAlertLayer::create("Success!", "Your songs were loaded from your folder.", "Close")->show();
 		}
 	});
 }
@@ -37,7 +37,7 @@ class $modify(MyMusicDownloadManager, MusicDownloadManager) {
 	static void onModify(auto& self) {
 		(void) self.setHookPriority("MusicDownloadManager::pathForSong", -3999);
 	}
-	gd::string pathForSong(int id) {
+	std::string pathForSong(int id) {
 		const std::string& originalPath = MusicDownloadManager::pathForSong(id); // have jukebox's code run first
 		Manager* manager = Manager::getSharedInstance();
 
@@ -50,7 +50,7 @@ class $modify(MyMusicDownloadManager, MusicDownloadManager) {
 			if (MusicDownloadManager::sharedState()->isSongDownloaded(id)) return originalPath;
 		}
 
-		if (Utils::getBool("dontPlaySongAtAll")) return geode::utils::string::pathToString(Mod::get()->getResourcesDir() / "empty.mp3");
+		if (Utils::getBool("dontPlaySongAtAll")) return (Mod::get()->getResourcesDir() / "empty.mp3").toStdPath().unwrapOr(std::filesystem::path{});
 
 		if (Utils::getBool("onlyOneReplacement")) {
 			std::error_code ec;
@@ -82,11 +82,11 @@ class $modify(MyCustomSongWidget, CustomSongWidget) {
 		(void) self.setHookPriority("CustomSongWidget::init", -3999);
 		(void) self.setHookPriority("CustomSongWidget::updateSongInfo", -3999);
 	}
-	bool init(SongInfoObject *songInfo, CustomSongDelegate *songDelegate, bool showSongSelect, bool showPlayMusic, bool showDownload, bool isRobtopSong, bool unkBool, bool isMusicLibrary, int unk) {
+	bool init(SongInfoObject *songInfo, CustomSongDelegate *songDelegate, bool showSongSelect, bool showPlayMusic, bool showDownload, bool isRobtopSong, bool unkBool, bool isMusicLibrary, int unk, bool fuck, bool you) {
 		bool isJukebox = Utils::isModLoaded(JUKEBOX);
 		if (isJukebox) isJukebox = !Utils::getMod(JUKEBOX)->getSettingValue<bool>("old-label-display");
 		m_fields->isJukeboxPinMenu = isJukebox;
-		return CustomSongWidget::init(songInfo, songDelegate, showSongSelect, showPlayMusic, showDownload, isRobtopSong, unkBool, isMusicLibrary, unk);
+		return CustomSongWidget::init(songInfo, songDelegate, showSongSelect, showPlayMusic, showDownload, isRobtopSong, unkBool, isMusicLibrary, unk, fuck, you);
 	}
 	void updateSongInfo() {
 		CustomSongWidget::updateSongInfo();

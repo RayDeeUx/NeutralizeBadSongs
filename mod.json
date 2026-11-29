@@ -1,14 +1,14 @@
 {
-	"geode": "5.10.0",
+	"geode": "6.0.0",
 	"gd": {
-		"win": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081",
-		"android": "2.2081"
+		"win": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091",
+		"android": "2.2091"
 	},
 	"id": "raydeeux.neutralizebadsongs",
 	"name": "NeutralizeBadSongs",
-	"version": "v1.1.5",
+	"version": "v1.1.6",
 	"developer": "RayDeeUx",
 	"description": "Replace songs (and songs by artists) you dislike. (Alt name: LazyJukebox)",
 	"repository": "https://codeberg.org/RayDeeUx/NeutralizeBadSongs",
