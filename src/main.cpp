@@ -50,7 +50,7 @@ class $modify(MyMusicDownloadManager, MusicDownloadManager) {
 			if (MusicDownloadManager::sharedState()->isSongDownloaded(id)) return originalPath;
 		}
 
-		if (Utils::getBool("dontPlaySongAtAll")) return (Mod::get()->getResourcesDir() / "empty.mp3").toStdPath().unwrapOr(std::filesystem::path{});
+		if (Utils::getBool("dontPlaySongAtAll")) return (Mod::get()->getResourcesDir() / "empty.mp3").string();
 
 		if (Utils::getBool("onlyOneReplacement")) {
 			std::error_code ec;
